@@ -62,8 +62,13 @@ decisiones: [docs/historial.md](docs/historial.md).
   editar una ya ejecutada.
 - Ante varias opciones técnicas, compararlas y recomendar una; pedir
   confirmación antes de decisiones de arquitectura o de gastar dinero.
+- Antes de cada commit que toque código, pasar el agente `revisor`
+  (`.claude/agents/revisor.md`) y corregir lo bloqueante.
 
 ## No hacer
+
+Las reglas de Pint, `phpunit.xml` y push a `main` las impone además un hook
+(`.claude/hooks/proteger.sh`).
 
 - No llamar a modelos de IA ni calcular embeddings desde Laravel (va en
   ai-service; un test lo impide).

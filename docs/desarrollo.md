@@ -103,6 +103,22 @@ en cada push a `main` y a ramas `fase-*`, y en cada pull request a `main`:
 | `kubernetes` | Despliegue de ai-service en un clúster kind y prueba de humo. |
 | `production` | El stack de producción completo con HTTPS: despliegue, login, copia y restauración, aviso por email, rollback y vuelta atrás automática (`scripts/staging-test.sh`). |
 
+## Claude Code
+
+El repositorio trae configuración para Claude Code en [`.claude/`](../.claude/):
+
+- **Agente `revisor`** ([`agents/revisor.md`](../.claude/agents/revisor.md)):
+  revisa un cambio contra las reglas del proyecto (aislamiento entre empresas,
+  seguridad, tests, contratos, código limpio) y devuelve un informe con lo
+  bloqueante y lo mejorable. Solo lee. Se usa antes de cada commit que toque
+  código: "pasa el revisor".
+- **Hook de protección** ([`hooks/proteger.sh`](../.claude/hooks/proteger.sh),
+  registrado en [`settings.json`](../.claude/settings.json)): antes de cada
+  comando o edición, **bloquea** el push a `main` (nombrando la rama o desde
+  ella) y la ejecución de Pint, y **pide confirmación** antes de editar
+  `phpunit.xml`. Solo usa `bash` y `grep` (en Windows, los de Git Bash).
+  Para revisarlo o desactivarlo: `/hooks` en Claude Code.
+
 ## Trampas conocidas
 
 Errores que ya costaron tiempo; conviene tenerlos presentes.
