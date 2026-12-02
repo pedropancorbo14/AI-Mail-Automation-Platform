@@ -67,8 +67,8 @@ decisiones: [docs/historial.md](docs/historial.md).
 
 ## No hacer
 
-Las reglas de Pint, `phpunit.xml` y push a `main` las impone además un hook
-(`.claude/hooks/proteger.sh`).
+Un hook (`.claude/hooks/proteger.sh`) sirve de red de seguridad para Pint,
+`phpunit.xml` y el push a `main`; no sustituye a seguir estas reglas.
 
 - No llamar a modelos de IA ni calcular embeddings desde Laravel (va en
   ai-service; un test lo impide).

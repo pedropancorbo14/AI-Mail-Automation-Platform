@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Hook PreToolUse del proyecto (ver .claude/settings.json): hace cumplir las
-# reglas de CLAUDE.md que no pueden fallar. Lee de stdin el JSON de la
-# herramienta y responde con una decisión de permiso. Solo usa grep (también
-# está en Git Bash de Windows): no necesita jq.
+# Hook PreToolUse del proyecto (ver .claude/settings.json): red de seguridad
+# para las reglas de CLAUDE.md que no pueden fallar. Lee de stdin el JSON de
+# la herramienta y responde con una decisión de permiso. Usa bash, grep, sed y
+# git (todos en Git Bash de Windows); no necesita jq.
+#
+# Prefiere el falso positivo al hueco: un comando que solo *menciona* "main"
+# junto a un push, o la palabra "pint", también se bloquea.
 
 entrada=$(cat)
 
@@ -12,32 +15,47 @@ decidir() {
     exit 0
 }
 
-contiene() {
-    printf '%s' "$entrada" | grep -Eq "$1"
-}
-
 herramienta='"tool_name"[[:space:]]*:[[:space:]]*"'
+aviso_phpunit="phpunit.xml: las variables criticas van en <server>, nunca en <env> (con <env> los tests usarian y borrarian la BD de desarrollo). Confirma el cambio."
 
-if contiene "${herramienta}Bash\""; then
-    # A partir de aquí solo se mira el comando, no el resto del JSON.
-    entrada=$(printf '%s' "$entrada" | grep -Eo '"command"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -n 1)
+if printf '%s' "$entrada" | grep -Eq "${herramienta}Bash\""; then
+    # Solo el comando, no la descripción ni el resto del JSON. Se normaliza:
+    # saltos de línea, comillas y separadores (; & | ( ) +) pasan a espacios y
+    # las barras invertidas de Windows a "/".
+    comando=$(printf '%s' "$entrada" \
+        | grep -Eo '"command"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -n 1 \
+        | sed -e 's/^"command"[[:space:]]*:[[:space:]]*"//' -e 's/"$//' \
+              -e 's/\\[nt]/ /g' -e 's/\\"/ /g' -e 's#\\\\#/#g' \
+              -e "s/[\"'+;&|()]/ /g")
+    comando=" $comando "
 
-    # Push a main: nombrando la rama (origin main, HEAD:main) o desde main.
-    if contiene 'git[[:space:]]+push'; then
-        if contiene 'git[[:space:]]+push[^"]*[[:space:]:]main([[:space:]"]|$)' \
-            || [ "$(git -C "${CLAUDE_PROJECT_DIR:-.}" branch --show-current 2>/dev/null)" = "main" ]; then
-            decidir deny "Regla del proyecto: no se hace push a main. Trabaja en una rama y abre un pull request."
+    contiene() { printf '%s' "$comando" | grep -Eq "$1"; }
+
+    # Push a main: "git [opciones] push" con "main" como palabra en cualquier
+    # parte del comando (origin main, HEAD:main, refs/heads/main, +main,
+    # checkout main && git push...), --all / --mirror, o lanzado desde main.
+    if contiene '[[:space:]/]git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+push[[:space:]]'; then
+        rama=$(git -C "${CLAUDE_PROJECT_DIR:-.}" branch --show-current 2>/dev/null)
+        if contiene '[[:space:]:/]main[[:space:]]' || contiene '[[:space:]]--(all|mirror)[[:space:]]' || [ "$rama" = "main" ]; then
+            decidir deny "Regla del proyecto: no se hace push a main. Trabaja en una rama y abre un pull request. (Si main solo aparecia como texto, reescribe el comando.)"
         fi
     fi
 
-    # Pint reformatea líneas ajenas al cambio.
-    if contiene 'bin/pint([[:space:]"]|$)'; then
-        decidir deny "Regla del proyecto: no se ejecuta Pint (reformatea lineas ajenas al cambio)."
+    # Pint (vendor/bin/pint, vendor\bin\pint, composer exec pint...).
+    if contiene '[[:space:]/]pint[[:space:]]'; then
+        decidir deny "Regla del proyecto: no se ejecuta Pint (reformatea lineas ajenas al cambio). (Si pint solo aparecia como texto, reescribe el comando.)"
     fi
+
+    # phpunit.xml modificado desde la shell.
+    if contiene 'phpunit\.xml' && contiene '(sed[[:space:]]+(-[a-zA-Z]*[[:space:]]+)*-[a-zA-Z]*i|>|[[:space:]](tee|mv|cp|rm|perl)[[:space:]])'; then
+        decidir ask "$aviso_phpunit"
+    fi
+    exit 0
 fi
 
-if contiene "${herramienta}(Edit|Write)\"" && contiene '"file_path"[[:space:]]*:[[:space:]]*"[^"]*phpunit\.xml"'; then
-    decidir ask "phpunit.xml: las variables criticas van en <server>, nunca en <env> (con <env> los tests usarian y borrarian la BD de desarrollo). Confirma el cambio."
+if printf '%s' "$entrada" | grep -Eq "${herramienta}(Edit|Write)\"" \
+    && printf '%s' "$entrada" | grep -Eq '"file_path"[[:space:]]*:[[:space:]]*"[^"]*phpunit\.xml"'; then
+    decidir ask "$aviso_phpunit"
 fi
 
 exit 0

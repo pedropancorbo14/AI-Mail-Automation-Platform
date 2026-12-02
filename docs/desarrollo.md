@@ -110,14 +110,25 @@ El repositorio trae configuración para Claude Code en [`.claude/`](../.claude/)
 - **Agente `revisor`** ([`agents/revisor.md`](../.claude/agents/revisor.md)):
   revisa un cambio contra las reglas del proyecto (aislamiento entre empresas,
   seguridad, tests, contratos, código limpio) y devuelve un informe con lo
-  bloqueante y lo mejorable. Solo lee. Se usa antes de cada commit que toque
-  código: "pasa el revisor".
+  bloqueante y lo mejorable. Tiene instrucciones de solo leer (usa Bash para
+  `git diff` y similares; no hay un bloqueo técnico). Se usa antes de cada
+  commit que toque código: "pasa el revisor".
 - **Hook de protección** ([`hooks/proteger.sh`](../.claude/hooks/proteger.sh),
-  registrado en [`settings.json`](../.claude/settings.json)): antes de cada
-  comando o edición, **bloquea** el push a `main` (nombrando la rama o desde
-  ella) y la ejecución de Pint, y **pide confirmación** antes de editar
-  `phpunit.xml`. Solo usa `bash` y `grep` (en Windows, los de Git Bash).
-  Para revisarlo o desactivarlo: `/hooks` en Claude Code.
+  registrado en [`settings.json`](../.claude/settings.json)): una red de
+  seguridad antes de cada comando o edición, no una garantía.
+  - **Bloquea** el push a `main`: con la rama en el comando (`origin main`,
+    `HEAD:main`, `+main`, `checkout main && git push`…), con `--all` o
+    `--mirror`, o lanzado desde `main`.
+  - **Bloquea** Pint (`vendor/bin/pint`, `vendor\bin\pint`,
+    `composer exec pint`…).
+  - **Pide confirmación** antes de modificar `phpunit.xml`, con Edit/Write o
+    desde la shell (`sed -i`, `>`, `tee`, `mv`, `cp`, `rm`).
+  - Prefiere el falso positivo al hueco: un comando que solo *menciona* esas
+    palabras también se bloquea, y basta con reescribirlo.
+  - Necesita `bash`, `grep`, `sed` y `git` (en Windows, los de Git Bash). Si
+    no puede ejecutarse, Claude Code lo trata como un error no bloqueante y
+    deja pasar la acción.
+  - Para revisarlo o desactivarlo: `/hooks` en Claude Code.
 
 ## Trampas conocidas
 
