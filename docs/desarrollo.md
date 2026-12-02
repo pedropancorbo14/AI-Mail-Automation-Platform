@@ -103,6 +103,72 @@ en cada push a `main` y a ramas `fase-*`, y en cada pull request a `main`:
 | `kubernetes` | Despliegue de ai-service en un clúster kind y prueba de humo. |
 | `production` | El stack de producción completo con HTTPS: despliegue, login, copia y restauración, aviso por email, rollback y vuelta atrás automática (`scripts/staging-test.sh`). |
 
+## Trampas conocidas
+
+Errores que ya costaron tiempo; conviene tenerlos presentes.
+
+**Laravel**
+- No ejecutar **Pint**: reformatea líneas ajenas al cambio y ensucia los diffs.
+- Servicios que dependen (directa o indirectamente) de `TenantService` se
+  registran como `scoped`, nunca `singleton`: un worker de colas vería la
+  empresa del primer job.
+- Migraciones **compatibles con la versión anterior** del código (añadir; no
+  renombrar ni borrar en el mismo despliegue): el rollback solo cambia
+  imágenes.
+- Plantillas de correo en texto plano: Blade también escapa; usar `{!! !!}`.
+- En comandos Artisan, no definir un método `context()` ni usar `{}` dentro
+  de la firma.
+
+**Tests**
+- Las funciones de ayuda compartidas van en `tests/Pest.php`: las definidas en
+  otro fichero no existen al lanzar un test suelto.
+- En datasets de Pest, un parámetro `Closure` no se evalúa y `base_path()` no
+  existe al cargar el fichero.
+- `expectsOutputToContain` consume la línea entera: no esperar dos textos de
+  la misma fila de una tabla.
+- `jsonb` reordena claves: comparar con `toEqualCanonicalizing`.
+- En aserciones "no contiene X", fijar los datos del actor: Faker puede
+  generar justo ese texto.
+
+**Contratos e IA**
+- Al cambiar un contrato de eventos, buscar también productores fuera de los
+  tests (p. ej. la prueba de humo de Kubernetes).
+- Cambiar el texto o el esquema de un prompt exige subir su versión (un test
+  fija el hash).
+- En ai-service, pasar `ruff format` y `ruff check` también al tocar solo
+  tests. `ai-mcp` usa la imagen de `ai-service`: reconstruir los dos.
+- Expectativas de la evaluación: solo se corrigen si el motivo se justifica
+  sin mirar la respuesta de la IA; las de seguridad nunca se relajan.
+
+**Métricas**
+- Toda métrica se declara en `App\Observability\Metrics`. No cambiar las
+  etiquetas de una métrica existente (Redis guarda su definición): crear otra
+  con otro nombre. No usar las etiquetas `job` ni `instance`.
+- `increase()` no cuenta la primera aparición de una serie: las alertas de
+  recuento añaden `or (serie unless serie offset 15m)`.
+
+**Entorno**
+- `storage/` del contenedor es un volumen: los scripts sueltos se pasan por
+  stdin (`docker compose exec -T app php < script.php`).
+- Si `mail:sync` deja de ejecutarse tras un fallo del scheduler:
+  `php artisan schedule:clear-cache` (mutex de `withoutOverlapping`).
+- Reiniciar GreenMail borra sus cuentas y cambia el UIDVALIDITY.
+- En Windows (PowerShell) no hay `\` de continuación de línea, y sin `uv`
+  los comandos de ai-service se ejecutan en un contenedor `python:3.12-slim`
+  dentro de la red `ai-mail-automation-platform_app-net`.
+
+## Ideas valoradas
+
+Sin compromiso; solo si hay demanda real:
+
+- Más tiendas (PrestaShop, Shopify) y un helpdesk real (Zammad) para tickets.
+- Herramientas para contratos o suscripciones.
+- Herramienta genérica configurable por empresa (arriesgada: SSRF y datos de
+  otros clientes).
+- Probar automáticamente un buzón al crearlo (hoy queda `pending`).
+- Iniciar sesión en el panel con Microsoft o Google.
+- Escalar ai-service por mensajes pendientes (KEDA).
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |
