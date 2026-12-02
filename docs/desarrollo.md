@@ -103,6 +103,43 @@ en cada push a `main` y a ramas `fase-*`, y en cada pull request a `main`:
 | `kubernetes` | Despliegue de ai-service en un clúster kind y prueba de humo. |
 | `production` | El stack de producción completo con HTTPS: despliegue, login, copia y restauración, aviso por email, rollback y vuelta atrás automática (`scripts/staging-test.sh`). |
 
+## Claude Code
+
+El repositorio trae configuración para Claude Code en [`.claude/`](../.claude/):
+
+- **Agente `revisor`** ([`agents/revisor.md`](../.claude/agents/revisor.md)):
+  revisa un cambio contra las reglas del proyecto (aislamiento entre empresas,
+  seguridad, tests, contratos, código limpio) y devuelve un informe con lo
+  bloqueante y lo mejorable. Tiene instrucciones de solo leer (usa Bash para
+  `git diff` y similares; no hay un bloqueo técnico). Se usa antes de cada
+  commit que toque código: "pasa el revisor".
+- **Hook de protección** ([`hooks/proteger.sh`](../.claude/hooks/proteger.sh),
+  registrado en [`settings.json`](../.claude/settings.json)): una red de
+  seguridad antes de cada comando o edición, no una garantía.
+  - **Bloquea** el push a `main`: con la rama en el comando (`origin main`,
+    `HEAD:main`, `+main`, `checkout main && git push`…), con `--all` o
+    `--mirror`, o lanzado desde `main`.
+  - **Bloquea** Pint (`vendor/bin/pint`, `vendor\bin\pint.bat`,
+    `composer exec pint`…).
+  - **Pide confirmación** antes de modificar `phpunit.xml`, con Edit/Write o
+    desde la shell (`sed -i` o `--in-place`, `>`, `tee`, `mv`, `cp`, `rm`,
+    `perl`).
+  - Prefiere el falso positivo al hueco: un comando que solo *menciona* esas
+    palabras también se bloquea, y basta con reescribirlo. Los dos casos más
+    habituales hay que partirlos en dos comandos: un push seguido de
+    `gh pr create --base main`, y `git rebase origin/main && git push`.
+  - No cubre formas rebuscadas: la rama en una variable, un *refspec* con
+    comodines, escribir `phpunit.xml` desde un script de Python o
+    `git checkout otra -- phpunit.xml`. Tampoco `gh pr merge`, que fusiona
+    en `main` sin push (la fusión la decide siempre una persona).
+  - Necesita `bash`, `grep`, `sed` y `git` (en Windows, los de Git Bash). Si
+    no puede ejecutarse, Claude Code lo trata como un error no bloqueante y
+    deja pasar la acción.
+  - **Al cambiarlo**, añadir el caso que lo motiva a
+    [`proteger.casos.txt`](../.claude/hooks/proteger.casos.txt) y pasar
+    `bash .claude/hooks/probar-proteger.sh` (necesita `jq`).
+  - Para revisarlo o desactivarlo: `/hooks` en Claude Code.
+
 ## Trampas conocidas
 
 Errores que ya costaron tiempo; conviene tenerlos presentes.
