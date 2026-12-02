@@ -149,7 +149,7 @@ AI_SERVICE_LLM_PROVIDER=anthropic
 
 y `docker compose up -d ai-service`. Por defecto se clasifica con
 `claude-haiku-5-5` y se redacta con `claude-sonnet-5-5`: en la
-[evaluación](ai-service/README.md#evaluación-de-la-ia-fase-15) con 52 casos
+[evaluación](ai-service/docs/evaluacion.md) con 52 casos
 esta combinación no produjo ningún envío inseguro ni fuga de datos, a unos
 0,015 $ por email.
 

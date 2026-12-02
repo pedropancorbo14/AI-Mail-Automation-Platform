@@ -33,7 +33,7 @@ herramientas (prohibida fuera de `local`).
 | `AI_SERVICE_INTERNAL_TOKEN` | Token de la API interna de ai-service (búsqueda del panel, disponibilidad de herramientas). |
 | `AI_SERVICE_CHECKPOINTS_DB_PASSWORD` | Rol de PostgreSQL de ai-service, limitado a su esquema `ai_service`. |
 
-La elección de modelos sale de la [evaluación](../ai-service/README.md#evaluación-de-la-ia-fase-15):
+La elección de modelos sale de la [evaluación](../ai-service/docs/evaluacion.md):
 Haiku clasificando y Sonnet redactando igualaron la seguridad de Opus
 (0 envíos inseguros y 0 fugas de datos en 52 casos) a unos **0,015 $ por
 email**. Los informes están en [`ai-service/evals/reports/`](../ai-service/evals/reports/).

@@ -54,7 +54,7 @@ nuevas a tu `.env` y ejecuta `docker compose up -d`: los contenedores leen el
 |---|---|---|
 | Laravel | Pest (PostgreSQL real, GreenMail para IMAP/SMTP) | `docker compose exec app php artisan test` |
 | Panel | Vitest + `@vue/test-utils`, `vue-tsc` | `docker compose exec vite npm test` · `npm run typecheck` |
-| ai-service | pytest, mypy estricto, ruff, import-linter | ver [ai-service](../ai-service/README.md#calidad-tests-tipos-y-reglas-de-capas) |
+| ai-service | pytest, mypy estricto, ruff, import-linter | ver [ai-service](../ai-service/README.md#calidad) |
 | Alertas | `promtool test rules` | `docker compose exec prometheus promtool test rules /etc/prometheus/alerts.test.yml` |
 
 Filtros útiles: `php artisan test --filter=TenantIsolation`,

@@ -127,7 +127,7 @@ agente):
 | **Enviar respuesta** (sin propuesta) | La persona escribe la suya. |
 | **Cerrar sin responder** | El email pasa a "Sin respuesta" (`ignored`), con motivo opcional. |
 | **Reprocesar con la IA** | La IA prepara una propuesta nueva (la anterior se descarta). **Nunca** si ya se intentó enviar una respuesta: podría llegar dos veces. Se puede añadir una **indicación** para la IA; esa respuesta vuelve siempre a revisión. |
-| **Aprobar / Rechazar acción** | La IA propuso algo que modifica datos (p. ej. abrir un ticket de soporte) y espera en pausa. Aprobada, la hace (una sola vez) y prepara la respuesta con su resultado; rechazada, responde sin hacerla. Detalle en [ai-service](../ai-service/README.md#acciones-con-aprobación-humana-fase-4). |
+| **Aprobar / Rechazar acción** | La IA propuso algo que modifica datos (p. ej. abrir un ticket de soporte) y espera en pausa. Aprobada, la hace (una sola vez) y prepara la respuesta con su resultado; rechazada, responde sin hacerla. Detalle en [ai-service](../ai-service/docs/agente.md#acciones-con-aprobación-humana). |
 
 - Lo que envía una persona sale **sin `Auto-Submitted`** (no es una respuesta
   automática) y el historial dice quién lo aprobó.
