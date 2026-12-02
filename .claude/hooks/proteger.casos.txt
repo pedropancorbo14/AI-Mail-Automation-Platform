@@ -1,0 +1,72 @@
+deny|push origin main|{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}
+deny|push HEAD:main|{"tool_name":"Bash","tool_input":{"command":"git push -u origin HEAD:main"}}
+deny|push con espacios en el JSON|{"tool_name": "Bash", "tool_input": {"command": "git push origin main"}}
+deny|push "main"|{"tool_name":"Bash","tool_input":{"command":"git push origin \"main\""}}
+deny|push 'main'|{"tool_name":"Bash","tool_input":{"command":"git push origin 'main'"}}
+deny|push main;|{"tool_name":"Bash","tool_input":{"command":"git push origin main;"}}
+deny|push main&&|{"tool_name":"Bash","tool_input":{"command":"git push origin main&&echo ok"}}
+deny|push main + salto de linea|{"tool_name":"Bash","tool_input":{"command":"git push origin main\necho ok"}}
+deny|push +main|{"tool_name":"Bash","tool_input":{"command":"git push origin +main"}}
+deny|push refs/heads/main|{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:refs/heads/main"}}
+deny|git -C . push main|{"tool_name":"Bash","tool_input":{"command":"git -C . push origin main"}}
+deny|push --all|{"tool_name":"Bash","tool_input":{"command":"git push --all origin"}}
+deny|push --mirror|{"tool_name":"Bash","tool_input":{"command":"git push --mirror origin"}}
+deny|checkout main y push|{"tool_name":"Bash","tool_input":{"command":"git checkout main && git push"}}
+deny|switch main y push|{"tool_name":"Bash","tool_input":{"command":"git switch main; git push"}}
+allow|push a rama|{"tool_name":"Bash","tool_input":{"command":"git push -u origin claude/pensive-galileo-wlv7oc"}}
+allow|rama que contiene main|{"tool_name":"Bash","tool_input":{"command":"git push origin fase-maintenance"}}
+allow|commit que menciona main sin push|{"tool_name":"Bash","tool_input":{"command":"git commit -m \"Regla: no subir a main\""}}
+allow|log de main|{"tool_name":"Bash","tool_input":{"command":"git log origin/main..HEAD"}}
+deny|pint en docker|{"tool_name":"Bash","tool_input":{"command":"docker compose exec app ./vendor/bin/pint"}}
+deny|pint con ruta|{"tool_name":"Bash","tool_input":{"command":"vendor/bin/pint app/Mail"}}
+deny|pint;|{"tool_name":"Bash","tool_input":{"command":"vendor/bin/pint;"}}
+deny|pint&&|{"tool_name":"Bash","tool_input":{"command":"vendor/bin/pint&&echo ok"}}
+deny|pint en Windows|{"tool_name":"Bash","tool_input":{"command":"vendor\\bin\\pint"}}
+deny|pint build directo|{"tool_name":"Bash","tool_input":{"command":"php vendor/laravel/pint/builds/pint"}}
+deny|composer exec pint|{"tool_name":"Bash","tool_input":{"command":"composer exec pint"}}
+allow|pint solo en la descripcion|{"tool_name":"Bash","tool_input":{"command":"php artisan test","description":"sin vendor/bin/pint"}}
+allow|palabra que contiene pint|{"tool_name":"Bash","tool_input":{"command":"ls pintura.txt"}}
+allow|tests|{"tool_name":"Bash","tool_input":{"command":"php artisan test"}}
+allow|script|{"tool_name":"Bash","tool_input":{"command":"bash scripts/staging-test.sh"}}
+ask|sed -i en phpunit.xml|{"tool_name":"Bash","tool_input":{"command":"sed -i s/server/env/ phpunit.xml"}}
+ask|redireccion a phpunit.xml|{"tool_name":"Bash","tool_input":{"command":"echo x > phpunit.xml"}}
+allow|leer phpunit.xml por bash|{"tool_name":"Bash","tool_input":{"command":"cat phpunit.xml"}}
+allow|grep en phpunit.xml|{"tool_name":"Bash","tool_input":{"command":"grep server phpunit.xml"}}
+ask|editar phpunit.xml|{"tool_name":"Edit","tool_input":{"file_path":"/repo/phpunit.xml","old_string":"a","new_string":"b"}}
+ask|escribir phpunit.xml|{"tool_name":"Write","tool_input":{"file_path":"C:\\repo\\phpunit.xml","content":"x"}}
+allow|editar README|{"tool_name":"Edit","tool_input":{"file_path":"/repo/README.md"}}
+allow|leer phpunit.xml|{"tool_name":"Read","tool_input":{"file_path":"/repo/phpunit.xml"}}
+deny|pint.bat Windows|{"tool_name":"Bash","tool_input":{"command":"vendor\\bin\\pint.bat"}}
+deny|pint.bat barra|{"tool_name":"Bash","tool_input":{"command":"vendor/bin/pint.bat --dirty"}}
+deny|pint redireccion|{"tool_name":"Bash","tool_input":{"command":"vendor/bin/pint>pint.log"}}
+deny|pint backticks|{"tool_name":"Bash","tool_input":{"command":"echo `vendor/bin/pint`"}}
+deny|composer pint script|{"tool_name":"Bash","tool_input":{"command":"composer pint"}}
+deny|pint docker -T|{"tool_name":"Bash","tool_input":{"command":"docker compose exec -T app vendor/bin/pint --dirty"}}
+deny|push main redireccion|{"tool_name":"Bash","tool_input":{"command":"git push origin main>/dev/null"}}
+deny|push main CRLF|{"tool_name":"Bash","tool_input":{"command":"git push origin main\r\necho ok"}}
+deny|push git.exe|{"tool_name":"Bash","tool_input":{"command":"git.exe push origin main"}}
+deny|push -c opcion|{"tool_name":"Bash","tool_input":{"command":"git -c core.sshCommand=ssh push origin main"}}
+deny|push --git-dir|{"tool_name":"Bash","tool_input":{"command":"git --git-dir=.git push origin main"}}
+deny|push docker|{"tool_name":"Bash","tool_input":{"command":"docker compose exec app git push origin main"}}
+deny|push bash -c|{"tool_name":"Bash","tool_input":{"command":"bash -c \"git push origin main\""}}
+deny|push borrar main|{"tool_name":"Bash","tool_input":{"command":"git push origin :main"}}
+deny|push -f main|{"tool_name":"Bash","tool_input":{"command":"git push -f origin main"}}
+deny|push llaves|{"tool_name":"Bash","tool_input":{"command":"{ git push origin main; }"}}
+deny|push tab|{"tool_name":"Bash","tool_input":{"command":"git\tpush\torigin\tmain"}}
+deny|push ruta git|{"tool_name":"Bash","tool_input":{"command":"/usr/bin/git push origin main"}}
+deny|push git -C ruta windows|{"tool_name":"Bash","tool_input":{"command":"git -C C:\\repo push origin main"}}
+deny|push cd y push|{"tool_name":"Bash","tool_input":{"command":"cd /repo && git push origin HEAD:main"}}
+deny|push rama y PR base main (falso positivo asumido)|{"tool_name":"Bash","tool_input":{"command":"git push -u origin claude/x && gh pr create --base main"}}
+deny|rebase origin/main y push (falso positivo asumido)|{"tool_name":"Bash","tool_input":{"command":"git fetch origin && git rebase origin/main && git push --force-with-lease"}}
+allow|push --tags|{"tool_name":"Bash","tool_input":{"command":"git push --tags origin"}}
+allow|push rama fase-7/main-fix|{"tool_name":"Bash","tool_input":{"command":"git push origin fase-7/main-fix"}}
+ask|sed -e ... -i|{"tool_name":"Bash","tool_input":{"command":"sed -e 's/server/env/' -i phpunit.xml"}}
+ask|sed --in-place|{"tool_name":"Bash","tool_input":{"command":"sed --in-place 's/server/env/' phpunit.xml"}}
+ask|sed -i docker|{"tool_name":"Bash","tool_input":{"command":"docker compose exec app sed -i 's/server/env/' phpunit.xml"}}
+ask|perl -pi|{"tool_name":"Bash","tool_input":{"command":"perl -pi -e 's/server/env/' phpunit.xml"}}
+ask|heredoc|{"tool_name":"Bash","tool_input":{"command":"cat <<EOF >phpunit.xml\nx\nEOF"}}
+ask|tee -a|{"tool_name":"Bash","tool_input":{"command":"echo x | tee -a phpunit.xml"}}
+ask|Edit .dist|{"tool_name":"Edit","tool_input":{"file_path":"/repo/phpunit.xml.dist"}}
+allow|grep 2>/dev/null|{"tool_name":"Bash","tool_input":{"command":"grep server phpunit.xml 2>/dev/null"}}
+allow|git diff|{"tool_name":"Bash","tool_input":{"command":"git diff phpunit.xml"}}
+allow|cat y head|{"tool_name":"Bash","tool_input":{"command":"cat phpunit.xml | head -5"}}

@@ -119,15 +119,25 @@ El repositorio trae configuración para Claude Code en [`.claude/`](../.claude/)
   - **Bloquea** el push a `main`: con la rama en el comando (`origin main`,
     `HEAD:main`, `+main`, `checkout main && git push`…), con `--all` o
     `--mirror`, o lanzado desde `main`.
-  - **Bloquea** Pint (`vendor/bin/pint`, `vendor\bin\pint`,
+  - **Bloquea** Pint (`vendor/bin/pint`, `vendor\bin\pint.bat`,
     `composer exec pint`…).
   - **Pide confirmación** antes de modificar `phpunit.xml`, con Edit/Write o
-    desde la shell (`sed -i`, `>`, `tee`, `mv`, `cp`, `rm`).
+    desde la shell (`sed -i` o `--in-place`, `>`, `tee`, `mv`, `cp`, `rm`,
+    `perl`).
   - Prefiere el falso positivo al hueco: un comando que solo *menciona* esas
-    palabras también se bloquea, y basta con reescribirlo.
+    palabras también se bloquea, y basta con reescribirlo. Los dos casos más
+    habituales hay que partirlos en dos comandos: un push seguido de
+    `gh pr create --base main`, y `git rebase origin/main && git push`.
+  - No cubre formas rebuscadas: la rama en una variable, un *refspec* con
+    comodines, escribir `phpunit.xml` desde un script de Python o
+    `git checkout otra -- phpunit.xml`. Tampoco `gh pr merge`, que fusiona
+    en `main` sin push (la fusión la decide siempre una persona).
   - Necesita `bash`, `grep`, `sed` y `git` (en Windows, los de Git Bash). Si
     no puede ejecutarse, Claude Code lo trata como un error no bloqueante y
     deja pasar la acción.
+  - **Al cambiarlo**, añadir el caso que lo motiva a
+    [`proteger.casos.txt`](../.claude/hooks/proteger.casos.txt) y pasar
+    `bash .claude/hooks/probar-proteger.sh` (necesita `jq`).
   - Para revisarlo o desactivarlo: `/hooks` en Claude Code.
 
 ## Trampas conocidas
